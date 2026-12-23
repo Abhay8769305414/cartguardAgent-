@@ -1,0 +1,43 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum RunStatus {
+  PLANNING
+  EXECUTING_TOOLS
+  AWAITING_APPROVAL
+  APPROVED_RESUMING
+  COMPLETED
+  REJECTED
+  FAILED_RECOVERABLE
+}
+
+model AgentRun {
+  id               String        @id @default(cuid())
+  userPrompt       String        // Supports English / Hindi / Hinglish
+  status           RunStatus     @default(PLANNING)
+  planJson         Json          // Structured step-by-step plan
+  currentStep      Int           @default(0)
+  pendingAction    Json?         // Payload frozen at HITL gate (e.g., cart items, total ₹, seller)
+  checkpointState  Json?         // Durable HITL snapshot: conversation history, toolCallId, approvalToken, pendingAction
+  totalTokens      Int           @default(0) // Cumulative prompt + completion tokens across LLM turns
+  estimatedCostUsd Float         @default(0) // Estimated LLM cost in USD for the run
+  idempotencyKey   String?       @unique     // Prevents duplicate execution on retry/double-click
+  executionLogs    Json[]        // Step traces, retries, fallback triggers, MCP payloads
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model ScopedMemory {
+  id              String   @id @default(cuid())
+  key             String   @unique // e.g., "delivery_address", "max_budget_inr", "dietary_pref"
+  value           String
+  scope           String   // e.g., "read:preferences", "read:address", "restricted:payment"
+  isEnabled       Boolean  @default(true) // User can revoke access live in UI
+  lastAccessedAt  DateTime?
+}
