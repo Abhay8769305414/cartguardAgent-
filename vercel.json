@@ -1,5 +1,6 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm run build --workspace=apps/web",
-  "outputDirectory": "apps/web/.next"
+  "outputDirectory": "apps/web/.next",
+  "regions": ["sin1"]
 }

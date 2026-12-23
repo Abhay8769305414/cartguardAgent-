@@ -166,11 +166,21 @@ npm install
 cp .env.example .env
 ```
 
+Configure your Neon connection strings and Gemini key in `.env`. Use the pooled
+Neon endpoint for `DATABASE_URL` and the direct endpoint for `DIRECT_URL`; find
+both under project `rough-leaf-68040819` in the Neon console. Replace the sample
+host, username, password, and database below with the values from that project.
+For Vercel, add both variables to the web project's environment settings.
+
+```env
+DATABASE_URL="postgresql://user:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require"
+DIRECT_URL="postgresql://user:password@ep-example.region.aws.neon.tech/neondb?sslmode=require"
+```
+
 Add your Gemini key in `.env`:
 ```env
 GEMINI_API_KEY="your-gemini-api-key-here"
 GEMINI_MODEL="gemini-3.5-flash-lite"
-DATABASE_URL="postgresql://user:password@localhost:5432/cartguard?schema=public"
 ```
 
 ### 3. Prisma Generate & Database Push
